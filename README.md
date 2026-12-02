@@ -78,7 +78,7 @@ php artisan dev:sql:duplicates --route=users.index --threshold=3
 # Monitor logs in real-time (new!)
 php artisan dev:log:tail --follow --level=error
 
-# Compare environment files
+# Compare environment files (values are masked; add --show-values to print them)
 php artisan dev:env:diff --against=.env.example
 
 # Find env() calls that break once the config is cached
@@ -146,7 +146,7 @@ php artisan dev:queue:analysis --failed-jobs --slow-jobs
 - `dev:views` - Scan Blade templates and views
 
 ### Environment & Logging
-- `dev:env:diff` - Compare environment configuration files
+- `dev:env:diff` - Compare environment configuration files (keys only by default: values are masked unless `--show-values` is given)
 - `dev:log:tail` - Monitor Laravel logs with real-time filtering and pattern matching
 - `dev:config:env-calls` - Find `env()` calls outside `config/`, which return `null` once `php artisan config:cache` has run
 - `dev:lang:missing` - Find translation keys used in `__()`, `trans()` and `trans_choice()` calls that have no translation in one or more locales

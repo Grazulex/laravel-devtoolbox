@@ -7,6 +7,7 @@ namespace Grazulex\LaravelDevtoolbox\Console\Commands;
 use Exception;
 use Grazulex\LaravelDevtoolbox\Console\Concerns\HandlesJsonSerialization;
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Process\Process;
 
 final class DevLogTailCommand extends Command
@@ -300,14 +301,14 @@ final class DevLogTailCommand extends Command
     {
         if (! $parsed['timestamp']) {
             // Continuation line
-            $this->line('    '.$parsed['message']);
+            $this->line('    '.$this->forTerminal($parsed['message']));
 
             return;
         }
 
         $level = mb_strtoupper($parsed['level']);
         $timestamp = $parsed['timestamp'];
-        $message = $parsed['message'];
+        $message = $this->forTerminal($parsed['message']);
 
         $levelColor = match ($parsed['level']) {
             'emergency', 'alert', 'critical' => '<fg=red>',
@@ -320,5 +321,23 @@ final class DevLogTailCommand extends Command
 
         $formatted = "<fg=gray>[{$timestamp}]</> {$levelColor}[{$level}]</> {$message}";
         $this->line($formatted);
+    }
+
+    /**
+     * Log lines carry data from outside (request input, exception messages):
+     * show control characters as escapes instead of sending them to the
+     * terminal, and do not read console markup such as <href=...> in them.
+     */
+    private function forTerminal(string $text): string
+    {
+        $escape = fn (array $match): string => $match[0] === "\t"
+            ? $match[0]
+            : '\\x'.implode('\\x', mb_str_split(bin2hex($match[0]), 2));
+
+        $clean = preg_replace_callback('/[\x00-\x1F\x7F\x{80}-\x{9F}]/u', $escape, $text)
+            ?? preg_replace_callback('/[\x00-\x1F\x7F]/', $escape, $text)
+            ?? '';
+
+        return OutputFormatter::escape($clean);
     }
 }
