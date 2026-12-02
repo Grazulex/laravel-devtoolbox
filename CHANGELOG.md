@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v1.13.0] - 2026-12-02
+
+### Security
+
+- `dev:env:diff` masks values unless `--show-values` is given; its `table` output lists every difference instead of wrongly reporting "in sync".
+- `dev:log:tail` prints log lines as plain text: console markup is shown as is and control characters as `\xNN`.
+
 ## [v1.8.0] - 2026-10-08
 
 ### Changed
