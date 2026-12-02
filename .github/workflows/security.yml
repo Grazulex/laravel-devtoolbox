@@ -1,0 +1,39 @@
+name: Security
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  composer-audit:
+    runs-on: ubuntu-latest
+    name: Composer audit
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      # Composer skips insecure versions while resolving by default. Turn that
+      # off so the audit fails when the latest allowed version is vulnerable.
+      - name: Resolve dependencies
+        run: |
+          composer config audit.block-insecure false
+          composer update --prefer-stable --prefer-dist --no-interaction --no-progress --no-scripts --ignore-platform-req='ext-*'
+
+      - name: Audit dependencies
+        run: composer audit --abandoned=report
