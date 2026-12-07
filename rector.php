@@ -15,7 +15,6 @@ return RectorConfig::configure()
         codeQuality: true,
         typeDeclarations: true,
         privatization: true,
-        earlyReturn: true
     )
     ->withSkip([
         // Keep these closures untyped: they guard external data with a defensive check.
