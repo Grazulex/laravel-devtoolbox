@@ -65,9 +65,11 @@ it('can test command options', function () {
 
     // Test commande avec --exclude-api
     $this->artisan('dev:routes:unused --exclude-api')
-        ->expectsOutput('Found 1 potentially unused/problematic routes:');
+        ->expectsOutput('Found 1 potentially unused/problematic routes:')
+        ->assertSuccessful();
 
     // Test commande avec --security-focused
     $this->artisan('dev:routes:unused --security-focused')
-        ->expectsOutput('Found 2 potentially unused/problematic routes:');
+        ->expectsOutput('Found 2 potentially unused/problematic routes:')
+        ->assertSuccessful();
 });
