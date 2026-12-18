@@ -96,7 +96,12 @@
         },
         "policy": {
             "cooldown": {
-                "period": "3 days"
+                "period": "3 days",
+                "ignore": {
+                    "symfony/*": "Correctifs de sécurité de Symfony",
+                    "laravel/*": "Éditeur du framework",
+                    "illuminate/*": "Composants du framework"
+                }
             }
         }
     }
